@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Cracker Simulator</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#dbeafe,#bfdbfe,#93c5fd);color:#0f172a;margin:0;overflow-x:hidden;position:relative}body::before,body::after{content:'';position:fixed;border-radius:50%;background:rgba(255,255,255,0.35);animation:float 12s infinite ease-in-out;z-index:-1}body::before{width:180px;height:180px;left:8%;top:20%}body::after{width:260px;height:260px;right:10%;top:55%} @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-35px)}}header{padding:18px;text-align:center;background:rgba(255,255,255,0.45);backdrop-filter:blur(8px);font-size:28px;font-weight:bold;color:#1e3a8a}.wrap{max-width:1000px;margin:auto;padding:20px}.card{background:rgba(255,255,255,0.55);padding:20px;border-radius:16px;margin-bottom:20px;box-shadow:0 8px 20px rgba(59,130,246,.18);backdrop-filter:blur(10px)}input,button{padding:10px 12px;border:none;border-radius:10px;margin:6px}input{width:220px}button{background:#22c55e;color:#fff;cursor:pointer}button:hover{opacity:.9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.small{font-size:14px;color:#334155}#log{height:180px;overflow:auto;background:rgba(255,255,255,0.7);padding:10px;border-radius:10px;font-family:monospace;color:#0f.success{color:#22c55e}.login{max-width:420px;margin:auto}.hidden{display:none}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>Password Cracker Simulation </header>
+<div class='wrap'>
+<div id='mainPage'>
+<div class='card'>
+<h2>Password Cracker Simulator</h2>
+<input id='target' placeholder='Enter target password' value='abc123'>
+<button onclick='startCrack()'>Start Cracking</button>
+<button onclick='resetAll()'>Reset</button>
+<p id='result'></p>
+<div id='log'></div>
+</div>
+<div class='grid'>
+<div class='card'><h3>Attempts Graph</h3><canvas id='chart1'></canvas></div>
+<div class='card'><h3>Password Strength</h3><canvas id='chart2'></canvas></div>
+</div>
+</div>
+</div>
+<script>
+let c1,c2;window.onload=function(){initCharts();};
+function initCharts(){const x=document.getElementById('chart1');const y=document.getElementById('chart2');c1=new Chart(x,{type:'bar',data:{labels:['Attempts'],datasets:[{label:'Count',data:[0]}]}});c2=new Chart(y,{type:'doughnut',data:{labels:['Weak','Medium','Strong'],datasets:[{data:[1,0,0]}]}})}
+function strength(p){let s=0;if(p.length>=8)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/[0-9]/.test(p)&&/[^A-Za-z0-9]/.test(p))s++;return s;}
+function startCrack(){const target=document.getElementById('target').value;const log=document.getElementById('log');const result=document.getElementById('result');log.innerHTML='';result.innerHTML='';let attempts=0;let shown=0;const start=Date.now();const fake=['aaaa','aaab','a1b2','ab12','abc12',target];const timer=setInterval(()=>{attempts+=Math.floor(Math.random()*4000)+500;log.innerHTML += 'Trying: '+fake[Math.min(shown,fake.length-1)]+'<br>';log.scrollTop=log.scrollHeight;shown++;if(shown>=fake.length){clearInterval(timer);const ms=Date.now()-start;result.innerHTML='<span class="success">Password Found: '+target+'</span><br>Attempts: '+attempts+'<br>Time Taken: '+ms+' ms';c1.data.datasets[0].data=[attempts];c1.update();const s=strength(target);c2.data.datasets[0].data=s===0?[1,0,0]:s===1?[0,1,0]:[0,0,1];c2.update();}},600)}
+function resetAll(){document.getElementById('log').innerHTML='';document.getElementById('result').innerHTML='';document.getElementById('target').value='abc123';if(c1){c1.data.datasets[0].data=[0];c1.update();c2.data.datasets[0].data=[1,0,0];c2.update();}}
+</script>
+</body>
+</html>
